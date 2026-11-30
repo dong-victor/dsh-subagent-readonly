@@ -19,12 +19,32 @@ guard 的限制失败会让子代理创建直接报错，不会静默降级。
 本包只提供一种安装方式：从 npmjs 安装发布包
 [`dsh-subagent-readonly`](https://www.npmjs.com/package/dsh-subagent-readonly)。
 
-1. 打开 DSH Web → 插件 → 添加插件。
-2. 输入包名 `dsh-subagent-readonly`；需要固定版本时写 `dsh-subagent-readonly@0.1.0`。
-3. 安装。插件管理器会从 npmjs 拉取包、校验 `dsh.bundle.patch`、把包追加进 profile 的
-   `dsh.profile.bundles`，并热加载补丁。
+```sh
+# 进入 DSH profile 目录（默认 web）：
+#   Linux/macOS: ~/.dsh/profiles/web
+#   Windows:     %USERPROFILE%\.dsh\profiles\web
+cd ~/.dsh/profiles/web
 
-安装后**新开会话**：oh-my-claude 引擎的 Claude 进程在启动时缓存工具列表，已有会话看不到
+# 从 npmjs 安装（需要固定版本时写 dsh-subagent-readonly@0.1.0）
+npm install dsh-subagent-readonly
+```
+
+打开该目录的 `package.json`，把包名追加进 `dsh.profile.bundles`（在
+`@deepseek-ai/dsh-web-app` 之后，一般放数组末尾即可）：
+
+```json
+"dsh": {
+  "profile": {
+    "bundles": [
+      "@deepseek-ai/dsh-base",
+      "@deepseek-ai/dsh-web-app",
+      "dsh-subagent-readonly"
+    ]
+  }
+}
+```
+
+最后重启 DSH，并**新开会话**：oh-my-claude 引擎的 Claude 进程在启动时缓存工具列表，已有会话看不到
 新工具。
 
 ## 验证
@@ -84,10 +104,12 @@ guard 的限制失败会让子代理创建直接报错，不会静默降级。
 
 ## 卸载
 
-插件页卸载本包，或：
-
 ```sh
-dsh plugin --profile web remove dsh-subagent-readonly
+# Linux/macOS: cd ~/.dsh/profiles/web
+# Windows:     cd %USERPROFILE%\.dsh\profiles\web
+
+cd ~/.dsh/profiles/web
+npm uninstall dsh-subagent-readonly
 ```
 
-并从 `dsh.profile.bundles` 删除该行。
+再从 `dsh.profile.bundles` 删除 `dsh-subagent-readonly`，重启 DSH。

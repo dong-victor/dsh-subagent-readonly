@@ -16,31 +16,13 @@ guard 的限制失败会让子代理创建直接报错，不会静默降级。
 
 前提：DSH 0.2.2（本包按 `0.2.2-rc.5` 验证）。
 
-### 方式一：插件页（推荐）
+本包只提供一种安装方式：从 npmjs 安装发布包
+[`dsh-subagent-readonly`](https://www.npmjs.com/package/dsh-subagent-readonly)。
 
 1. 打开 DSH Web → 插件 → 添加插件。
-2. 输入包名（发布到 npm 后）或本地安装 spec，例如：
-   ```
-   file:/data/dsh/home/workspace/dsh-subagent-readonly
-   ```
-3. 安装。插件管理器会校验 `dsh.bundle.patch`、把包追加进 profile 的
+2. 输入包名 `dsh-subagent-readonly`；需要固定版本时写 `dsh-subagent-readonly@0.1.0`。
+3. 安装。插件管理器会从 npmjs 拉取包、校验 `dsh.bundle.patch`、把包追加进 profile 的
    `dsh.profile.bundles`，并热加载补丁。
-
-### 方式二：命令行
-
-```sh
-dsh plugin --profile web add file:/data/dsh/home/workspace/dsh-subagent-readonly
-```
-
-注意：`dsh plugin` 只是转发给 pnpm，**不会**自动登记 bundle。还需要把包名加进
-`<profile>/package.json` 的 `dsh.profile.bundles`（放在 `@deepseek-ai/dsh-web-app`
-之后），然后重启 dsh。
-
-### 方式三：不装包，手工复制
-
-把 `cordis.patch.yml`、`presets/read-only.patch.yml` 里的 insert 行和 `index.js`
-复制进 profile 的 `cordis.patch.yml`（`index.js` 放同目录并用相对路径引用）。这就是
-本包出现之前的手工做法。
 
 安装后**新开会话**：oh-my-claude 引擎的 Claude 进程在启动时缓存工具列表，已有会话看不到
 新工具。

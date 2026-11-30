@@ -1,0 +1,42 @@
+{
+  "name": "dsh-subagent-readonly",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Read-only subagents for DSH: a dedicated subagent_readonly tool, an Agent Preset with no write tools, and a guard that pins the child sandbox and trims its tool surface.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dong-victor/dsh-subagent-readonly.git"
+  },
+  "homepage": "https://github.com/dong-victor/dsh-subagent-readonly#readme",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "cordis",
+    "subagent",
+    "read-only"
+  ],
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "presets",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": [
+        "./cordis.patch.yml",
+        "./presets/read-only.patch.yml"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0"
+  }
+}

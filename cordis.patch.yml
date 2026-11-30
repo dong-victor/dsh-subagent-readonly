@@ -1,0 +1,18 @@
+# dsh-subagent-readonly bundle patch.
+#
+# This layer is inserted after the shipped bundle layers and before the
+# profile's own cordis.patch.yml, so a profile patch can override these rows by
+# id. Keep every id unique across the whole composition.
+- insert:
+    # 模型可见的子代理创建工具：固定使用 subagent-readonly 预设，
+    # 不开放 agent_preset 选择，调用方无法绕到可写预设。
+    - id: subagent-readonly-tool
+      name: '@deepseek-ai/dsh-tool-subagent'
+      config:
+        provider: spawn
+        toolName: subagent_readonly
+        agentPreset: subagent-readonly
+
+    # 创建时把沙箱钉成 read-only 并裁剪工具面（见 index.js）。
+    - id: subagent-readonly-guard
+      name: 'dsh-subagent-readonly'

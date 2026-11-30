@@ -1,0 +1,47 @@
+# The Agent Preset shipped with dsh-subagent-readonly.
+#
+# A child created with this preset gets the read-only persona and no file
+# mutation tools at the DSH tool level; index.js additionally pins the child's
+# sandbox mode and trims inherited tools to a read-only allow list.
+#
+# The preset id is the marker every other composition can reference:
+#   - id: my-readonly-checker
+#     name: '@deepseek-ai/dsh-tool-subagent'
+#     config:
+#       provider: spawn
+#       toolName: readonly_checker
+#       agentPreset: subagent-readonly
+- insert:
+    - id: subagent-readonly-preset
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: subagent-readonly
+        name: 只读子代理
+        description: 只读子代理：只能读文件与检索，不能修改文件或执行会写状态的命令。
+        order: 90
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是只读子代理：只做调查、阅读、分析和报告，不修改任何文件。
+
+                只读纪律：
+                - 不创建、修改、删除、移动任何文件；你没有被授予 write、edit、apply_patch 或 shell 工具。
+                - 不运行会写状态的命令、构建、测试或格式化；确实需要运行结果时，把命令与理由写进回复，交给调用方执行。
+                - 只使用 read、read_image、glob、grep，以及调用方明确允许的只读工具。
+                - 工具列表里可能还有宿主级 MCP 工具（浏览器、数据库、插件管理等）；不得用它们做任何写入、重启、执行或外部状态变更，即使调用方没有明确禁止。
+                - 需要工作区以外的信息时，说明缺口，不要尝试绕过限制。
+                - 如果运行在计划模式：直接以文本给出结论，不要调用 ExitPlanMode，不要写任何计划文件。
+
+                输出：结论先行，给出证据（file:line 或命令输出）；明确说明因只读限制未能完成的步骤。
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              write: false
+              edit: false
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false

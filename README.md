@@ -19,30 +19,20 @@ guard 的限制失败会让子代理创建直接报错，不会静默降级。
 本包只提供一种安装方式：从 npmjs 安装发布包
 [`dsh-subagent-readonly`](https://www.npmjs.com/package/dsh-subagent-readonly)。
 
+一条命令装完（把 `web` 换成要装进的 profile 名；本机默认的 profile 就是 `web`）：
+
 ```sh
-# 进入 DSH profile 目录（默认 web）：
-#   Linux/macOS: ~/.dsh/profiles/web
-#   Windows:     %USERPROFILE%\.dsh\profiles\web
-cd ~/.dsh/profiles/web
-
-# 从 npmjs 安装（需要固定版本时写 dsh-subagent-readonly@0.1.0）
-npm install dsh-subagent-readonly
+dsh plugin --profile web add dsh-subagent-readonly
 ```
 
-打开该目录的 `package.json`，把包名追加进 `dsh.profile.bundles`（在
-`@deepseek-ai/dsh-web-app` 之后，一般放数组末尾即可）：
+- 需要固定版本时写 `dsh-subagent-readonly@0.1.0`。
+- 不用 `cd` 到任何目录，也不用手改 `package.json`：这条命令在 profile 目录
+  （Linux/macOS `~/.dsh/profiles/web`，Windows `%USERPROFILE%\.dsh\profiles\web`）
+  里执行 pnpm 安装，并自动把包登记进 `dsh.profile.bundles`。
 
-```json
-"dsh": {
-  "profile": {
-    "bundles": [
-      "@deepseek-ai/dsh-base",
-      "@deepseek-ai/dsh-web-app",
-      "dsh-subagent-readonly"
-    ]
-  }
-}
-```
+> 不要直接在 profile 目录里跑 `npm install`：profile 由 pnpm 管理，npm 装出来的包
+> 不会登记进 `dsh.profile.bundles`（插件不会被加载），还会多出一份 `package-lock.json`
+> 与现有的 `pnpm-lock.yaml` 打架。
 
 最后重启 DSH，并**新开会话**：oh-my-claude 引擎的 Claude 进程在启动时缓存工具列表，已有会话看不到
 新工具。
@@ -105,11 +95,7 @@ npm install dsh-subagent-readonly
 ## 卸载
 
 ```sh
-# Linux/macOS: cd ~/.dsh/profiles/web
-# Windows:     cd %USERPROFILE%\.dsh\profiles\web
-
-cd ~/.dsh/profiles/web
-npm uninstall dsh-subagent-readonly
+dsh plugin --profile web remove dsh-subagent-readonly
 ```
 
-再从 `dsh.profile.bundles` 删除 `dsh-subagent-readonly`，重启 DSH。
+这条命令同时删除依赖和 `dsh.profile.bundles` 里的登记，然后重启 DSH。

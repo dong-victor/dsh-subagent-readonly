@@ -1,6 +1,6 @@
 {
   "name": "dsh-subagent-readonly",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Read-only subagents for DSH: a dedicated subagent_readonly tool, an Agent Preset with no write tools, and a guard that pins the child sandbox and trims its tool surface.",
   "license": "Apache-2.0",

@@ -6,12 +6,18 @@
 - insert:
     # 模型可见的子代理创建工具：固定使用 subagent-readonly 预设，
     # 不开放 agent_preset 选择，调用方无法绕到可写预设。
+    #
+    # modelSelection 让调用方按次指定子代理的思考等级（reasoning_effort）。
+    # DSH 的规则是 effort 不能单独传，必须与 provider + model 同传；因此这里
+    # 同时开放路由字段。会话没有记录路由白名单时，只允许父会话当前的
+    # provider/model，effort 仍可自由选择。
     - id: subagent-readonly-tool
       name: '@deepseek-ai/dsh-tool-subagent'
       config:
         provider: spawn
         toolName: subagent_readonly
         agentPreset: subagent-readonly
+        modelSelection: true
 
     # 创建时把沙箱钉成 read-only 并裁剪工具面（见 index.js）。
     - id: subagent-readonly-guard

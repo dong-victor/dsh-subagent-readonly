@@ -6,7 +6,7 @@
 
 | 组成 | 作用 |
 | --- | --- |
-| `subagent_readonly` 工具 | 固定使用 `subagent-readonly` 预设，不开放 `agent_preset` 选择 |
+| `subagent_readonly` 工具 | 固定使用 `subagent-readonly` 预设，不开放 `agent_preset` 选择；可按次指定思考等级 `reasoning_effort`（见[思考等级](#思考等级)） |
 | `subagent-readonly` Agent 预设 | 只读 persona + 无 write/edit/applyPatch 的 `tool-fs` + 只读检索 |
 | guard（本包 `index.js`） | 会话创建时把子代理沙箱钉成 `read-only`，并把继承来的工具裁剪到 `read` / `read_image` / `glob` / `grep` |
 
@@ -25,7 +25,7 @@ guard 的限制失败会让子代理创建直接报错，不会静默降级。
 dsh plugin --profile web add dsh-subagent-readonly
 ```
 
-- 需要固定版本时写 `dsh-subagent-readonly@0.1.0`。
+- 需要固定版本时写 `dsh-subagent-readonly@0.2.0`。
 - 不用 `cd` 到任何目录，也不用手改 `package.json`：这条命令在 profile 目录
   （Linux/macOS `~/.dsh/profiles/web`，Windows `%USERPROFILE%\.dsh\profiles\web`）
   里执行 pnpm 安装，并自动把包登记进 `dsh.profile.bundles`。
@@ -48,6 +48,34 @@ dsh plugin --profile web add dsh-subagent-readonly
 也可以直接查子会话日志：`origin: "subagent"`、`agentPreset: "subagent-readonly"`
 之后应有一条 `sandbox/mode = read-only` 事件。
 
+## 思考等级
+
+`subagent_readonly` 开启了模型路由选择（`modelSelection: true`），调用方可以按次给子代理
+指定思考等级：
+
+```jsonc
+{
+  "description": "静态审查",
+  "prompt": "检查 src/ 下的并发问题并给出报告",
+  "provider": "<当前会话的 provider>",
+  "model": "<当前会话的 model>",
+  "reasoning_effort": "high"
+}
+```
+
+规则来自 DSH 上游 `@deepseek-ai/dsh-tool-subagent`：
+
+- `reasoning_effort` **不能单独传**，必须与 `provider`、`model` 同传；只传等级会直接报错，
+  不会创建子代理。
+- 三者全部省略时沿用子代理默认值（父会话的模型与思考等级）。
+- 具体可用等级由模型路由决定（例如 `low` / `medium` / `high`）；`list_subagent_models`
+  能列出当前可选的 provider、model 与 effort。
+- 会话记录了模型白名单时，显式选择只能落在白名单内的 provider/model；没有白名单时只能
+  使用父会话当前的 provider/model，但思考等级仍可自由选择。
+
+只读约束与思考等级互不影响：换模型或调高等级都不会放宽沙箱或工具面，guard 仍会把子代理
+钉在 `read-only`。
+
 ## 在别处使用这个预设
 
 预设 id 是 `subagent-readonly`，任何 `@deepseek-ai/dsh-tool-subagent` 行都可以引用它：
@@ -65,6 +93,9 @@ dsh plugin --profile web add dsh-subagent-readonly
 
 ## 限制
 
+- **改思考等级必然同时开放模型选择**：DSH 的 `reasoning_effort` 必须与 `provider`、`model`
+  同传，所以本包用 `modelSelection: true` 实现按次调等级时，调用方也能选同一白名单内的其他
+  模型。如果只允许改等级、禁止换模型，需要自建一个 delegation 工具，不能用上游工具行。
 - **预设是全局注册的**：它会出现在「新建会话」的预设选择里，DSH 注册表没有 hidden
   字段，无法只对子代理可见。顶层会话选中它时同样会被 guard 钉成只读。
 - **标准 `subagent` 工具不会自动获得只读选项**。要让标准 `subagent` 支持按次传
